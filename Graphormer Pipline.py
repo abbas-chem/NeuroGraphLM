@@ -51,7 +51,7 @@ AA_TO_IDX = {
     "M":10,"N":11,"P":12,"Q":13,"R":14,"S":15,"T":16,"V":17,"W":18,"Y":19, "X":20   # unknown amino acid
 }
 
-IDX_TO_AA = {v: k for k, v in AA_TO_IDX.items()}  # ✅ useful for plots
+IDX_TO_AA = {v: k for k, v in AA_TO_IDX.items()}  # 
 
 TRAIN_EMB_FILE = os.path.join(EMB_DIR, "train_embeddings.pt")
 TRAIN_LABELS_FILE = os.path.join(EMB_DIR, "train_labels.pt")
@@ -141,7 +141,7 @@ def build_graph(emb, label, seq):
         spatial_pos=build_spatial_pos(L),
         in_degree=build_degree(L),
         y=torch.tensor(label, dtype=torch.long),
-        aa=aa_idx               # ✅ ADD THIS
+        aa=aa_idx               # 
     )
 
 train_graphs = [build_graph(e, y, s) for e, y, s in zip(train_embs, train_labels, train_df.seq)]
@@ -203,16 +203,16 @@ class GraphormerLayer(nn.Module):
         self.norm1 = nn.LayerNorm(dim)
         self.norm2 = nn.LayerNorm(dim)
 
-        # ✅ DROPOUT
+        #  DROPOUT
         self.attn_dropout = nn.Dropout(dropout)
         self.resid_dropout = nn.Dropout(dropout)
 
         self.ffn = nn.Sequential(
             nn.Linear(dim, dim * 4),
             nn.GELU(),
-            nn.Dropout(dropout),        # ✅ FFN dropout
+            nn.Dropout(dropout),        # 
             nn.Linear(dim * 4, dim),
-            nn.Dropout(dropout)         # ✅ FFN dropout
+            nn.Dropout(dropout)         # 
         )
 
     def forward(self, x, spd, mask=None, return_attn=False):
@@ -245,13 +245,13 @@ class GraphormerLayer(nn.Module):
 
         # softmax
         attn = attn.softmax(dim=-1)
-        attn = self.attn_dropout(attn)  # ✅
+        attn = self.attn_dropout(attn)  # 
 
         # weighted sum
         out = torch.einsum("bhlm,bmhd->blhd", attn, v)
         out = out.reshape(B, L, D)
 
-        x = x + self.resid_dropout(self.o(out))  # ✅
+        x = x + self.resid_dropout(self.o(out))  # 
         x = x + self.ffn(self.norm2(x))
 
         if return_attn:
@@ -298,7 +298,7 @@ class GraphormerClassifier(nn.Module):
     def __init__(self):
         super().__init__()
         self.encoder = GraphormerEncoder(1280)
-        self.dropout = nn.Dropout(0.0)  # ✅
+        self.dropout = nn.Dropout(0.0)  # 
         self.head = nn.Linear(256, 2)
 
     def forward(self, batch, return_attn=False):
@@ -309,7 +309,7 @@ class GraphormerClassifier(nn.Module):
 
         mask = batch["mask"].unsqueeze(-1)
         pooled = (x * mask).sum(1) / mask.sum(1)
-        pooled = self.dropout(pooled)  # ✅
+        pooled = self.dropout(pooled)  # 
         logits = self.head(pooled)
 
         if return_attn:
@@ -436,7 +436,7 @@ def evaluate():
 
     return avg_loss, acc, auc, pre, f1, mcc, sn, sp
 
-# ✅ ADD THIS FUNCTION RIGHT HERE
+#  
 @torch.no_grad()
 def evaluate_loader(loader):
     model.eval()
@@ -490,7 +490,7 @@ if RUN_TRAINING:
         train_mccs.append(tr_mcc)
         val_mccs.append(val_mcc)
 
-        # ✅ MODEL SELECTION BASED ON VALIDATION MCC
+        #  MODEL SELECTION BASED ON VALIDATION MCC
         if val_mcc > best_val_mcc:
             best_val_mcc = val_mcc
             torch.save(model.state_dict(), "best_model.pt")
